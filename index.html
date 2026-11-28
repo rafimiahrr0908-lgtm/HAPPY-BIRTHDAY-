@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Sanjida</title>
+    <style>
+        /* Reset & Pure Black Background (#000000) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            overflow: hidden;
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'SolaimanLipi', system-ui, -apple-system, sans-serif;
+            color: #ffffff;
+        }
+
+        /* Fullscreen Interactive Canvas */
+        #sceneCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        /* UI Overlay Layer */
+        .ui-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(14px, 3vh, 32px) 16px;
+        }
+
+        /* Initial Tap Prompt Below Gift Box */
+        #tapPrompt {
+            position: fixed;
+            top: 66%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 0.55s ease, transform 0.55s ease;
+            width: 90%;
+            max-width: 340px;
+        }
+
+        #tapPrompt.hidden {
+            opacity: 0;
+            transform: translate(-50%, -40%) scale(0.92);
+        }
+
+        .tap-main {
+            font-size: clamp(1.1rem, 4vw, 1.45rem);
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #ffe4e6;
+            text-shadow: 0 0 12px rgba(244, 63, 94, 0.9), 0 0 24px rgba(251, 191, 36, 0.65);
+            animation: pulseText 1.8s ease-in-out infinite;
+        }
+
+        .tap-sub {
+            margin-top: 6px;
+            font-size: clamp(0.88rem, 3.2vw, 1.05rem);
+            color: #fda4af;
+            letter-spacing: 0.4px;
+            text-shadow: 0 0 10px rgba(225, 29, 72, 0.7);
+        }
+
+        @keyframes pulseText {
+            0%, 100% { transform: scale(1); opacity: 0.92; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        /* Top Header: HAPPY BIRTHDAY */
+        #topHeader {
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-18px);
+            transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1), transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+            margin-top: clamp(4px, 1.5vh, 16px);
+        }
+
+        #topHeader.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hb-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 800;
+            font-size: clamp(1.55rem, 5.4vw, 2.95rem);
+            letter-spacing: clamp(3px, 1.1vw, 8px);
+            background: linear-gradient(180deg, #ffffff 0%, #fef3c7 55%, #fda4af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.65)) drop-shadow(0 0 28px rgba(244, 63, 94, 0.65));
+        }
+
+        /* Bottom Section: HEY SANJIDA & Smoothly Rising Bengali Wishes */
+        #bottomMessage {
+            width: 100%;
+            max-width: 660px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1), transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+            background: radial-gradient(ellipse at center, rgba(18, 3, 7, 0.82) 0%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
+            padding: 8px 14px 4px;
+            border-radius: 18px;
+            pointer-events: auto;
+        }
+
+        #bottomMessage.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .sanjida-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-weight: 800;
+            font-size: clamp(1.25rem, 4.3vw, 2.15rem);
+            letter-spacing: clamp(2.5px, 0.9vw, 6px);
+            color: #ffe4e6;
+            text-shadow:
+                0 0 12px rgba(244, 63, 94, 0.95),
+                0 0 26px rgba(225, 29, 72, 0.8),
+                0 2px 4px rgba(0, 0, 0, 1);
+            margin-bottom: 6px;
+        }
+
+        /* Masked Lyrical Upward-Scrolling Container */
+        .wish-scroll-viewport {
+            position: relative;
+            width: 100%;
+            height: clamp(112px, 21vh, 168px);
+            overflow: hidden;
+            -webkit-mask-image: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 0, 0, 0.95) 18%,
+                #000000 50%,
+                rgba(0, 0, 0, 0.95) 82%,
+                transparent 100%
+            );
+            mask-image: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(0, 0, 0, 0.95) 18%,
+                #000000 50%,
+                rgba(0, 0, 0, 0.95) 82%,
+                transparent 100%
+            );
+        }
+
+        .wish-scroll-track {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            will-change: transform;
+        }
+
+        .wish-scroll-track.scrolling {
+            animation: smoothRollUp 42s linear infinite;
+        }
+
+        /* Pause scrolling smoothly on touch or hover for easy reading */
+        .wish-scroll-viewport:hover .wish-scroll-track.scrolling,
+        .wish-scroll-viewport:active .wish-scroll-track.scrolling {
+            animation-play-state: paused;
+        }
+
+        @keyframes smoothRollUp {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        .wish-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding: 14px 6px 22px;
+            gap: 12px;
+        }
+
+        .bengali-wish-line {
+            font-weight: 500;
+            font-size: clamp(0.92rem, 2.6vw, 1.12rem);
+            line-height: 1.6;
+            color: #ffe4e6;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 1), 0 0 14px rgba(244, 63, 94, 0.35);
+            max-width: 560px;
+        }
+
+        .bengali-wish-line .highlight {
+            color: #fda4af;
+            font-weight: 700;
+            text-shadow: 0 0 12px rgba(251, 113, 133, 0.65);
+        }
+
+        .wish-divider {
+            color: rgba(251, 113, 133, 0.65);
+            font-size: 0.9rem;
+            letter-spacing: 6px;
+        }
+
+        /* Subtle Replay Control */
+        #controlsBar {
+            position: fixed;
+            bottom: 10px;
+            right: 12px;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        #controlsBar.visible {
+            opacity: 0.8;
+            pointer-events: auto;
+        }
+
+        #controlsBar:hover {
+            opacity: 1;
+        }
+
+        .ctrl-btn {
+            background: rgba(30, 6, 12, 0.85);
+            border: 1px solid rgba(251, 113, 133, 0.4);
+            color: #fecdd3;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: inherit;
+        }
+
+        .ctrl-btn:hover {
+            background: rgba(225, 29, 72, 0.5);
+            border-color: #fb7185;
+            color: #ffffff;
+        }
+
+        @media (max-height: 660px) {
+            .ui-overlay { padding: 8px 12px; }
+            .wish-scroll-viewport { height: 96px; }
+            .bengali-wish-line { font-size: 0.85rem; line-height: 1.48; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Animation Canvas -->
+    <canvas id="sceneCanvas"></canvas>
+
+    <!-- Initial Tap Prompt -->
+    <div id="tapPrompt">
+        <div class="tap-main">Tap to Open Gift 🎁</div>
+        <div class="tap-sub">উপহারটি খুলতে ট্যাপ করুন</div>
+    </div>
+
+    <!-- Typography Overlay -->
+    <div class="ui-overlay">
+        <header id="topHeader">
+            <h1 class="hb-title">HAPPY BIRTHDAY</h1>
+        </header>
+
+        <section id="bottomMessage">
+            <h2 class="sanjida-title">HEY SANJIDA</h2>
+            <div class="wish-scroll-viewport" title="পড়ার জন্য স্পর্শ করে ধরে রাখুন">
+                <div class="wish-scroll-track" id="wishScrollTrack">
+                    <!-- First Set of Bengali Wishes -->
+                    <div class="wish-group">
+                        <p class="bengali-wish-line">নতুন জীবনের জন্য অনেক অনেক <span class="highlight">শুভকামনা রইল</span>।</p>
+                        <p class="bengali-wish-line">আল্লাহর কাছে দোয়া করি যেন তোমাকে <span class="highlight">নেক হায়াত দান করেন</span>।</p>
+                        <p class="bengali-wish-line">তোমার জীবনের প্রতিটি দিন হোক <span class="highlight">সুখ, শান্তি আর আনন্দে</span> ভরা।</p>
+                        <p class="bengali-wish-line">সব সময় সুস্থ থেকো, ভালো থেকো এবং হাসিখুশি থেকো।</p>
+                        <p class="bengali-wish-line">তোমার মনের সব নেক আশা ও স্বপ্নগুলো যেন পূরণ হয়।</p>
+                        <p class="bengali-wish-line">জীবনের প্রতিটি পদক্ষেপে <span class="highlight">সফলতা তোমার সঙ্গী</span> হোক।</p>
+                        <p class="bengali-wish-line">আল্লাহ তোমাকে সব বিপদ-আপদ থেকে সবসময় হেফাজত করুন।</p>
+                        <p class="bengali-wish-line">আগামী দিনগুলো হোক আরও সুন্দর, উজ্জ্বল ও সাফল্যমণ্ডিত।</p>
+                        <p class="bengali-wish-line"><span class="highlight">শুভ জন্মদিন সানজিদা</span>, অনেক অনেক দোয়া ও ভালোবাসা রইল। ❤️✨</p>
+                        <div class="wish-divider">❦ ❦ ❦</div>
+                    </div>
+
+                    <!-- Seamless Duplicate Set for Continuous Loop -->
+                    <div class="wish-group" aria-hidden="true">
+                        <p class="bengali-wish-line">নতুন জীবনের জন্য অনেক অনেক <span class="highlight">শুভকামনা রইল</span>।</p>
+                        <p class="bengali-wish-line">আল্লাহর কাছে দোয়া করি যেন তোমাকে <span class="highlight">নেক হায়াত দান করেন</span>।</p>
+                        <p class="bengali-wish-line">তোমার জীবনের প্রতিটি দিন হোক <span class="highlight">সুখ, শান্তি আর আনন্দে</span> ভরা।</p>
+                        <p class="bengali-wish-line">সব সময় সুস্থ থেকো, ভালো থেকো এবং হাসিখুশি থেকো।</p>
+                        <p class="bengali-wish-line">তোমার মনের সব নেক আশা ও স্বপ্নগুলো যেন পূরণ হয়।</p>
+                        <p class="bengali-wish-line">জীবনের প্রতিটি পদক্ষেপে <span class="highlight">সফলতা তোমার সঙ্গী</span> হোক।</p>
+                        <p class="bengali-wish-line">আল্লাহ তোমাকে সব বিপদ-আপদ থেকে সবসময় হেফাজত করুন।</p>
+                        <p class="bengali-wish-line">আগামী দিনগুলো হোক আরও সুন্দর, উজ্জ্বল ও সাফল্যমণ্ডিত।</p>
+                        <p class="bengali-wish-line"><span class="highlight">শুভ জন্মদিন সানজিদা</span>, অনেক অনেক দোয়া ও ভালোবাসা রইল। ❤️✨</p>
+                        <div class="wish-divider">❦ ❦ ❦</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Replay Button -->
+    <div id="controlsBar">
+        <button class="ctrl-btn" id="replayBtn" type="button">আবার দেখুন ↻</button>
+    </div>
+
+    <script>
+        (function () {
+            const canvas = document.getElementById('sceneCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const tapPrompt = document.getElementById('tapPrompt');
+            const topHeader = document.getElementById('topHeader');
+            const bottomMessage = document.getElementById('bottomMessage');
+            const wishScrollTrack = document.getElementById('wishScrollTrack');
+            const controlsBar = document.getElementById('controlsBar');
+            const replayBtn = document.getElementById('replayBtn');
+
+            let W = window.innerWidth;
+            let H = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            // Scene States: 'IDLE_GIFT' -> 'OPENING_GLOW' -> 'HEART_FALLING' -> 'WATER_RIPPLE' -> 'TREE_GROWING' -> 'BLOOMING_COMPLETE'
+            let state = 'IDLE_GIFT';
+            let stateStartTime = 0;
+            let globalTime = 0;
+
+            let layout = {};
+            let sideGlowAlpha = 0;
+            let giftOpacity = 1;
+            let lidOffset = 0;
+            let lidAngle = 0;
+
+            // Falling Heart State
+            let fallingHeart = {
+                x: 0,
+                y: 0,
+                vy: 0,
+                size: 16,
+                alpha: 0
+            };
+
+            // Water Ripples & Splash Droplets
+            let ripples = [];
+            let droplets = [];
+
+            // Tree & Heart Canopy Data
+            let branches = [];
+            let heartLeaves = [];
+            let floatingPetals = [];
+            let ambientStars = [];
+            let treeGrowth = 0;
+            let textShown = false;
+
+            // Leaf Color Palette (Deep Red, Crimson, Light Red, Soft Pink)
+            const leafPalette = [
+                { fill: '#b91c1c', highlight: '#ef4444' },
+                { fill: '#dc2626', highlight: '#f87171' },
+                { fill: '#ef4444', highlight: '#fca5a5' },
+                { fill: '#f87171', highlight: '#fecdd3' },
+                { fill: '#f472b6', highlight: '#fbcfe8' },
+                { fill: '#fb7185', highlight: '#ffe4e6' },
+                { fill: '#fbcfe8', highlight: '#ffffff' }
+            ];
+
+            function updateLayout() {
+                W = window.innerWidth;
+                H = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                canvas.width = Math.floor(W * dpr);
+                canvas.height = Math.floor(H * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const isMobile = W < 640;
+                const minDim = Math.min(W, H);
+
+                // Water horizon near bottom 18% of the screen (82% from top)
+                const waterY = H * 0.80;
+                const giftCenterX = W * 0.5;
+                const giftCenterY = H * 0.45;
+                const giftSize = Math.max(86, Math.min(128, minDim * 0.23));
+
+                // Heart canopy positioned gracefully between HAPPY BIRTHDAY (top) and HEY SANJIDA (bottom)
+                const canopyCenterX = W * 0.5;
+                const canopyCenterY = H * (isMobile ? 0.34 : 0.35);
+                const canopyScale = Math.min(W * (isMobile ? 0.022 : 0.015), (waterY - H * 0.14) * 0.026);
+
+                layout = {
+                    waterY,
+                    giftCenterX,
+                    giftCenterY,
+                    giftSize,
+                    canopyCenterX,
+                    canopyCenterY,
+                    canopyScale
+                };
+            }
+
+            // Parametric Heart Formula: x = 16 sin^3(t), y = -(13 cos(t) - 5 cos(2t) - 2 cos(3t) - cos(4t))
+            function getHeartPoint(t, scale) {
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                return {
+                    x: x * scale,
+                    y: y * scale
+                };
+            }
+
+            // Draw a crisp glossy heart shape at (0,0)
+            function pathHeart(ctx, size) {
+                const s = size / 16;
+                ctx.beginPath();
+                ctx.moveTo(0, -4 * s);
+                ctx.bezierCurveTo(-8 * s, -14 * s, -18 * s, -4 * s, 0, 12 * s);
+                ctx.bezierCurveTo(18 * s, -4 * s, 8 * s, -14 * s, 0, -4 * s);
+                ctx.closePath();
+            }
+
+            // Build organic crimson tree branches & lush heart-shaped leaf canopy
+            function buildTreeAndCanopy() {
+                branches = [];
+                heartLeaves = [];
+                floatingPetals = [];
+
+                const baseX = layout.canopyCenterX;
+                const baseY = layout.waterY + 2;
+                const cx = layout.canopyCenterX;
+                const cy = layout.canopyCenterY;
+                const sc = layout.canopyScale;
+
+                // Trunk bottom of heart
+                const heartBottomY = cy + 15 * sc;
+                const trunkHeight = Math.max(40, baseY - heartBottomY + 26 * sc);
+
+                // Main Curved Crimson Trunk
+                branches.push({
+                    x0: baseX,
+                    y0: baseY,
+                    cx: baseX - 8,
+                    cy: baseY - trunkHeight * 0.45,
+                    x1: baseX,
+                    y1: cy + 5 * sc,
+                    widthStart: Math.max(10, sc * 1.45),
+                    widthEnd: Math.max(4, sc * 0.55),
+                    startAt: 0.0,
+                    endAt: 0.48
+                });
+
+                // Secondary Organic Branches spreading into the Left and Right Lobes of the Heart
+                const branchTargets = [
+                    { angle: -2.35, dist: 12.5, curve: -18, start: 0.28, end: 0.72, w: 0.65 },
+                    { angle: -0.78, dist: 12.5, curve: 18, start: 0.28, end: 0.72, w: 0.65 },
+                    { angle: -2.75, dist: 13.5, curve: -12, start: 0.38, end: 0.80, w: 0.48 },
+                    { angle: -0.38, dist: 13.5, curve: 12, start: 0.38, end: 0.80, w: 0.48 },
+                    { angle: -1.95, dist: 10.5, curve: -8, start: 0.42, end: 0.84, w: 0.42 },
+                    { angle: -1.18, dist: 10.5, curve: 8, start: 0.42, end: 0.84, w: 0.42 },
+                    { angle: 2.65, dist: 9.0, curve: -14, start: 0.34, end: 0.76, w: 0.44 },
+                    { angle: 0.48, dist: 9.0, curve: 14, start: 0.34, end: 0.76, w: 0.44 }
+                ];
+
+                branchTargets.forEach((b) => {
+                    const startX = baseX;
+                    const startY = cy + 6 * sc;
+                    const endX = cx + Math.cos(b.angle) * b.dist * sc;
+                    const endY = cy + Math.sin(b.angle) * b.dist * sc * 0.88;
+                    const midX = (startX + endX) * 0.5 + b.curve;
+                    const midY = (startY + endY) * 0.5 - 8;
+
+                    branches.push({
+                        x0: startX,
+                        y0: startY,
+                        cx: midX,
+                        cy: midY,
+                        x1: endX,
+                        y1: endY,
+                        widthStart: Math.max(4, sc * b.w),
+                        widthEnd: 1.4,
+                        startAt: b.start,
+                        endAt: b.end
+                    });
+                });
+
+                // Populate 340+ Heart-Shaped Leaves filling the Giant Heart Silhouette
+                const totalLeaves = W < 640 ? 290 : 380;
+                for (let i = 0; i < totalLeaves; i++) {
+                    const t = Math.random() * Math.PI * 2;
+                    // Bias radial distribution so outline is crisp and interior is lush
+                    const rFactor = Math.pow(Math.random(), 0.42);
+                    const pt = getHeartPoint(t, sc * rFactor);
+
+                    const lx = cx + pt.x + (Math.random() - 0.5) * 4;
+                    const ly = cy + pt.y + (Math.random() - 0.5) * 4;
+
+                    // Leaves appear progressively from bottom/center outward
+                    const distNorm = rFactor;
+                    const bloomStart = 0.42 + distNorm * 0.42 + Math.random() * 0.1;
+
+                    const palette = leafPalette[Math.floor(Math.random() * leafPalette.length)];
+                    const leafSize = (5.5 + Math.random() * 6.5) * (W < 640 ? 0.88 : 1.05);
+
+                    heartLeaves.push({
+                        x: lx,
+                        y: ly,
+                        size: leafSize,
+                        angle: (Math.random() - 0.5) * 1.1,
+                        swaySpeed: 1.2 + Math.random() * 1.5,
+                        swayOffset: Math.random() * Math.PI * 2,
+                        bloomStart: Math.min(0.94, bloomStart),
+                        color: palette.fill,
+                        highlight: palette.highlight,
+                        glow: Math.random() > 0.72
+                    });
+                }
+
+                // Sort leaves back-to-front slightly by Y for rich 3D depth
+                heartLeaves.sort((a, b) => a.y - b.y);
+            }
+
+            function initStars() {
+                ambientStars = [];
+                for (let i = 0; i < 55; i++) {
+                    ambientStars.push({
+                        x: Math.random() * W,
+                        y: Math.random() * (H * 0.78),
+                        r: 0.6 + Math.random() * 1.4,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 0.8 + Math.random() * 1.5
+                    });
+                }
+            }
+
+            function resetScene() {
+                updateLayout();
+                initStars();
+                buildTreeAndCanopy();
+
+                state = 'IDLE_GIFT';
+                stateStartTime = performance.now();
+                sideGlowAlpha = 0;
+                giftOpacity = 1;
+                lidOffset = 0;
+                lidAngle = 0;
+                treeGrowth = 0;
+                textShown = false;
+                ripples = [];
+                droplets = [];
+
+                tapPrompt.classList.remove('hidden');
+                topHeader.classList.remove('visible');
+                bottomMessage.classList.remove('visible');
+                wishScrollTrack.classList.remove('scrolling');
+                controlsBar.classList.remove('visible');
+            }
+
+            // Trigger Opening Sequence on Tap/Click
+            function handleOpenGift(e) {
+                if (e && e.type === 'touchstart') {
+                    e.preventDefault();
+                }
+                if (state !== 'IDLE_GIFT') return;
+
+                state = 'OPENING_GLOW';
+                stateStartTime = performance.now();
+                tapPrompt.classList.add('hidden');
+            }
+
+            canvas.addEventListener('click', handleOpenGift);
+            canvas.addEventListener('touchstart', handleOpenGift, { passive: false });
+            replayBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                resetScene();
+            });
+
+            window.addEventListener('resize', function () {
+                const prevState = state;
+                updateLayout();
+                initStars();
+                if (prevState === 'IDLE_GIFT') {
+                    buildTreeAndCanopy();
+                }
+            });
+
+            // Draw Subtle Starfield & Radial Ambient Glow
+            function drawBackground() {
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, W, H);
+
+                // Subtle warm radial aura when gift opens or tree blooms
+                const auraStrength = state === 'IDLE_GIFT' ? 0.14 : Math.max(sideGlowAlpha * 0.42, treeGrowth * 0.22);
+                if (auraStrength > 0.01) {
+                    const grad = ctx.createRadialGradient(
+                        W * 0.5,
+                        H * 0.45,
+                        10,
+                        W * 0.5,
+                        H * 0.45,
+                        Math.max(W, H) * 0.65
+                    );
+                    grad.addColorStop(0, `rgba(225, 29, 72, ${auraStrength})`);
+                    grad.addColorStop(0.5, `rgba(136, 19, 55, ${auraStrength * 0.45})`);
+                    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, W, H);
+                }
+
+                // Side edge glow when gift is tapped
+                if (sideGlowAlpha > 0.01) {
+                    const leftGlow = ctx.createLinearGradient(0, 0, W * 0.22, 0);
+                    leftGlow.addColorStop(0, `rgba(251, 113, 133, ${sideGlowAlpha * 0.45})`);
+                    leftGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = leftGlow;
+                    ctx.fillRect(0, 0, W * 0.22, H);
+
+                    const rightGlow = ctx.createLinearGradient(W, 0, W * 0.78, 0);
+                    rightGlow.addColorStop(0, `rgba(251, 191, 36, ${sideGlowAlpha * 0.4})`);
+                    rightGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = rightGlow;
+                    ctx.fillRect(W * 0.78, 0, W * 0.22, H);
+                }
+
+                // Soft twinkling stars
+                ambientStars.forEach((s) => {
+                    const alpha = 0.18 + 0.35 * Math.sin(globalTime * s.speed + s.phase);
+                    ctx.fillStyle = `rgba(255, 228, 230, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // Draw Reflective Dark Water Horizon & Ripples
+            function drawWater() {
+                const wy = layout.waterY;
+
+                // Subtle water surface gradient
+                const waterGrad = ctx.createLinearGradient(0, wy, 0, H);
+                waterGrad.addColorStop(0, 'rgba(30, 8, 16, 0.78)');
+                waterGrad.addColorStop(0.35, 'rgba(12, 3, 7, 0.92)');
+                waterGrad.addColorStop(1, 'rgba(0, 0, 0, 1)');
+                ctx.fillStyle = waterGrad;
+                ctx.fillRect(0, wy, W, H - wy);
+
+                // Glowing horizon shimmer line
+                const lineGrad = ctx.createLinearGradient(W * 0.1, wy, W * 0.9, wy);
+                lineGrad.addColorStop(0, 'rgba(244, 63, 94, 0)');
+                lineGrad.addColorStop(0.5, 'rgba(251, 113, 133, 0.32)');
+                lineGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+                ctx.strokeStyle = lineGrad;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(W * 0.1, wy);
+                ctx.lineTo(W * 0.9, wy);
+                ctx.stroke();
+
+                // Draw concentric elliptical water ripples
+                for (let i = ripples.length - 1; i >= 0; i--) {
+                    const r = ripples[i];
+                    r.radius += r.speed;
+                    r.alpha -= 0.0085;
+
+                    if (r.alpha <= 0) {
+                        ripples.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(253, 164, 175, ${r.alpha})`;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.ellipse(r.x, wy + 2, r.radius, r.radius * 0.24, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Draw glowing water splash droplets
+                for (let i = droplets.length - 1; i >= 0; i--) {
+                    const d = droplets[i];
+                    d.x += d.vx;
+                    d.y += d.vy;
+                    d.vy += 0.18; // gravity
+                    d.alpha -= 0.02;
+
+                    if (d.alpha <= 0 || d.y > wy + 6) {
+                        droplets.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.fillStyle = `rgba(254, 205, 211, ${d.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Draw Realistic 3D-Shaded Red & Gold Gift Box
+            function drawGiftBox() {
+                if (giftOpacity <= 0.01) return;
+
+                const cx = layout.giftCenterX;
+                const cy = layout.giftCenterY;
+                const size = layout.giftSize;
+
+                // Gentle wobble in IDLE state
+                let wobbleAngle = 0;
+                let bobY = 0;
+                if (state === 'IDLE_GIFT') {
+                    wobbleAngle = Math.sin(globalTime * 4.2) * 0.045 * Math.sin(globalTime * 1.4);
+                    bobY = Math.sin(globalTime * 2.4) * 5;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = giftOpacity;
+                ctx.translate(cx, cy + bobY);
+                ctx.rotate(wobbleAngle);
+
+                // Soft glowing aura behind gift box
+                const glowRadius = size * (1.35 + 0.12 * Math.sin(globalTime * 3));
+                const boxGlow = ctx.createRadialGradient(0, 0, size * 0.2, 0, 0, glowRadius);
+                boxGlow.addColorStop(0, 'rgba(244, 63, 94, 0.45)');
+                boxGlow.addColorStop(0.6, 'rgba(251, 191, 36, 0.16)');
+                boxGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = boxGlow;
+                ctx.beginPath();
+                ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                const bw = size;
+                const bh = size * 0.82;
+                const ribbonW = bw * 0.18;
+
+                // Gift Box Base Body (Rich 3D Crimson Gradient)
+                const bodyGrad = ctx.createLinearGradient(-bw / 2, -bh / 2, bw / 2, bh / 2);
+                bodyGrad.addColorStop(0, '#e11d48');
+                bodyGrad.addColorStop(0.5, '#be123c');
+                bodyGrad.addColorStop(1, '#881337');
+
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.roundRect(-bw / 2, -bh * 0.35, bw, bh * 0.85, 10);
+                ctx.fill();
+
+                // Subtle inner shadow under lid
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                ctx.fillRect(-bw / 2, -bh * 0.35, bw, 8);
+
+                // Vertical Golden Silk Ribbon on Base
+                const goldGrad = ctx.createLinearGradient(-ribbonW / 2, 0, ribbonW / 2, 0);
+                goldGrad.addColorStop(0, '#d97706');
+                goldGrad.addColorStop(0.5, '#fde68a');
+                goldGrad.addColorStop(1, '#b45309');
+
+                ctx.fillStyle = goldGrad;
+                ctx.fillRect(-ribbonW / 2, -bh * 0.35, ribbonW, bh * 0.85);
+
+                // Gift Box Lid (Pops upward & tilts when opened)
+                ctx.save();
+                ctx.translate(0, -bh * 0.35 - lidOffset);
+                ctx.rotate(lidAngle);
+
+                const lidW = bw * 1.08;
+                const lidH = bh * 0.24;
+
+                const lidGrad = ctx.createLinearGradient(-lidW / 2, -lidH, lidW / 2, 0);
+                lidGrad.addColorStop(0, '#fb7185');
+                lidGrad.addColorStop(0.45, '#e11d48');
+                lidGrad.addColorStop(1, '#9f1239');
+
+                ctx.fillStyle = lidGrad;
+                ctx.beginPath();
+                ctx.roundRect(-lidW / 2, -lidH, lidW, lidH, 8);
+                ctx.fill();
+
+                // Gold Ribbon on Lid
+                ctx.fillStyle = goldGrad;
+                ctx.fillRect(-ribbonW / 2, -lidH, ribbonW, lidH);
+
+                // Golden 3D Bow Loops on Top of Lid
+                ctx.strokeStyle = '#fcd34d';
+                ctx.lineWidth = Math.max(4, size * 0.055);
+                ctx.beginPath();
+                ctx.ellipse(-ribbonW * 0.9, -lidH - 6, ribbonW * 0.95, ribbonW * 0.55, -0.35, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(ribbonW * 0.9, -lidH - 6, ribbonW * 0.95, ribbonW * 0.55, 0.35, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Center Bow Knot
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(0, -lidH - 4, ribbonW * 0.42, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+                ctx.restore();
+            }
+
+            // Draw Small Falling Glossy Heart
+            function drawFallingHeart() {
+                if (fallingHeart.alpha <= 0.01) return;
+
+                ctx.save();
+                ctx.globalAlpha = fallingHeart.alpha;
+                ctx.translate(fallingHeart.x, fallingHeart.y);
+
+                // Glow around falling heart
+                const hGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, fallingHeart.size * 2.2);
+                hGlow.addColorStop(0, 'rgba(255, 77, 109, 0.85)');
+                hGlow.addColorStop(1, 'rgba(255, 77, 109, 0)');
+                ctx.fillStyle = hGlow;
+                ctx.beginPath();
+                ctx.arc(0, 0, fallingHeart.size * 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Glossy 3D Heart Fill
+                const grad = ctx.createRadialGradient(-4, -5, 2, 0, 0, fallingHeart.size);
+                grad.addColorStop(0, '#ffe4e6');
+                grad.addColorStop(0.35, '#fb7185');
+                grad.addColorStop(1, '#be123c');
+
+                ctx.fillStyle = grad;
+                pathHeart(ctx, fallingHeart.size);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Draw Growing Red Tree & Heart-Shaped Leaves
+            function drawHeartTree() {
+                if (treeGrowth <= 0.001) return;
+
+                // 1. Draw Crimson Trunk & Branches progressively
+                branches.forEach((b) => {
+                    if (treeGrowth < b.startAt) return;
+                    const localP = Math.min(1, (treeGrowth - b.startAt) / (b.endAt - b.startAt));
+
+                    // Subdivide quadratic curve up to localP
+                    const steps = 18;
+                    const maxStep = Math.max(1, Math.floor(steps * localP));
+
+                    ctx.save();
+                    ctx.lineCap = 'round';
+
+                    for (let i = 0; i < maxStep; i++) {
+                        const t0 = i / steps;
+                        const t1 = (i + 1) / steps;
+
+                        const x0 = (1 - t0) * (1 - t0) * b.x0 + 2 * (1 - t0) * t0 * b.cx + t0 * t0 * b.x1;
+                        const y0 = (1 - t0) * (1 - t0) * b.y0 + 2 * (1 - t0) * t0 * b.cy + t0 * t0 * b.y1;
+                        const x1 = (1 - t1) * (1 - t1) * b.x0 + 2 * (1 - t1) * t1 * b.cx + t1 * t1 * b.x1;
+                        const y1 = (1 - t1) * (1 - t1) * b.y0 + 2 * (1 - t1) * t1 * b.cy + t1 * t1 * b.y1;
+
+                        const w = b.widthStart + (b.widthEnd - b.widthStart) * t0;
+
+                        const branchGrad = ctx.createLinearGradient(x0 - w, y0, x1 + w, y1);
+                        branchGrad.addColorStop(0, '#7f1d1d');
+                        branchGrad.addColorStop(0.5, '#dc2626');
+                        branchGrad.addColorStop(1, '#991b1b');
+
+                        ctx.strokeStyle = branchGrad;
+                        ctx.lineWidth = w;
+                        ctx.beginPath();
+                        ctx.moveTo(x0, y0);
+                        ctx.lineTo(x1, y1);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+
+                // 2. Draw Blooming Heart-Shaped Leaves (Red, Light Red, Pink)
+                heartLeaves.forEach((leaf) => {
+                    if (treeGrowth < leaf.bloomStart) return;
+
+                    const bloomP = Math.min(1, (treeGrowth - leaf.bloomStart) / 0.14);
+                    // Smooth elastic pop-in scale
+                    const scale = bloomP < 1 ? Math.sin(bloomP * Math.PI * 0.5) : 1;
+                    const sway = Math.sin(globalTime * leaf.swaySpeed + leaf.swayOffset) * 0.14;
+
+                    ctx.save();
+                    ctx.translate(leaf.x, leaf.y);
+                    ctx.rotate(leaf.angle + sway);
+                    ctx.scale(scale, scale);
+
+                    if (leaf.glow) {
+                        ctx.shadowColor = leaf.highlight;
+                        ctx.shadowBlur = 8;
+                    }
+
+                    ctx.fillStyle = leaf.color;
+                    pathHeart(ctx, leaf.size);
+                    ctx.fill();
+
+                    // Tiny specular highlight on top-left lobe for realism
+                    ctx.fillStyle = leaf.highlight;
+                    ctx.globalAlpha = 0.55;
+                    ctx.beginPath();
+                    ctx.arc(-leaf.size * 0.22, -leaf.size * 0.25, leaf.size * 0.14, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                });
+
+                // 3. Occasional Gentle Falling Heart Petals from the Canopy
+                if (treeGrowth > 0.85 && Math.random() < 0.08 && floatingPetals.length < 22) {
+                    const source = heartLeaves[Math.floor(Math.random() * heartLeaves.length)];
+                    if (source) {
+                        floatingPetals.push({
+                            x: source.x,
+                            y: source.y,
+                            vx: (Math.random() - 0.5) * 0.8,
+                            vy: 0.55 + Math.random() * 0.65,
+                            rot: Math.random() * Math.PI * 2,
+                            vRot: (Math.random() - 0.5) * 0.05,
+                            size: source.size * 0.78,
+                            color: source.color,
+                            alpha: 0.9
+                        });
+                    }
+                }
+
+                for (let i = floatingPetals.length - 1; i >= 0; i--) {
+                    const p = floatingPetals[i];
+                    p.x += p.vx + Math.sin(globalTime * 2 + i) * 0.35;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+
+                    if (p.y >= layout.waterY) {
+                        // Tiny ripple when falling petal touches water
+                        ripples.push({ x: p.x, radius: 2, speed: 0.45, alpha: 0.35 });
+                        floatingPetals.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    pathHeart(ctx, p.size);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Main Animation Loop
+            function animate(now) {
+                globalTime = now * 0.001;
+                const elapsed = (now - stateStartTime) * 0.001;
+
+                // State Transitions & Physics
+                if (state === 'OPENING_GLOW') {
+                    sideGlowAlpha = Math.min(1, elapsed / 0.45);
+                    lidOffset = Math.min(42, elapsed * 75);
+                    lidAngle = Math.min(0.45, elapsed * 0.85);
+
+                    if (elapsed > 0.35) {
+                        giftOpacity = Math.max(0, 1 - (elapsed - 0.35) / 0.55);
+                    }
+
+                    if (elapsed >= 0.55) {
+                        // Launch small glowing heart from center of gift box
+                        fallingHeart.x = layout.giftCenterX;
+                        fallingHeart.y = layout.giftCenterY;
+                        fallingHeart.vy = 1.2;
+                        fallingHeart.size = 15;
+                        fallingHeart.alpha = 1;
+                        state = 'HEART_FALLING';
+                        stateStartTime = now;
+                    }
+                } else if (state === 'HEART_FALLING') {
+                    giftOpacity = Math.max(0, giftOpacity - 0.04);
+                    sideGlowAlpha = Math.max(0, sideGlowAlpha - 0.015);
+
+                    fallingHeart.vy += 0.24; // Smooth gravity acceleration
+                    fallingHeart.y += fallingHeart.vy;
+
+                    if (fallingHeart.y >= layout.waterY) {
+                        fallingHeart.y = layout.waterY;
+                        fallingHeart.alpha = 0;
+
+                        // Create realistic water ripples & glowing splash droplets
+                        for (let k = 0; k < 4; k++) {
+                            ripples.push({
+                                x: fallingHeart.x,
+                                radius: 4 + k * 8,
+                                speed: 1.15 - k * 0.14,
+                                alpha: 0.85 - k * 0.15
+                            });
+                        }
+
+                        for (let d = 0; d < 16; d++) {
+                            const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+                            const spd = 1.8 + Math.random() * 3.2;
+                            droplets.push({
+                                x: fallingHeart.x,
+                                y: layout.waterY - 2,
+                                vx: Math.cos(angle) * spd,
+                                vy: Math.sin(angle) * spd,
+                                r: 1.2 + Math.random() * 1.8,
+                                alpha: 0.95
+                            });
+                        }
+
+                        state = 'TREE_GROWING';
+                        stateStartTime = now;
+                    }
+                } else if (state === 'TREE_GROWING') {
+                    // Smoothly grow tree & bloom heart canopy over ~4.2 seconds
+                    const duration = 4.2;
+                    treeGrowth = Math.min(1, elapsed / duration);
+
+                    // Reveal HAPPY BIRTHDAY & HEY SANJIDA + Scrolling Bengali Wishes
+                    if (treeGrowth >= 0.78 && !textShown) {
+                        textShown = true;
+                        topHeader.classList.add('visible');
+                        setTimeout(() => {
+                            bottomMessage.classList.add('visible');
+                            wishScrollTrack.classList.add('scrolling');
+                        }, 450);
+                        setTimeout(() => {
+                            controlsBar.classList.add('visible');
+                        }, 1600);
+                    }
+
+                    if (treeGrowth >= 1) {
+                        state = 'BLOOMING_COMPLETE';
+                    }
+                }
+
+                // Render Scene Layers
+                drawBackground();
+                drawWater();
+                drawGiftBox();
+                drawFallingHeart();
+                drawHeartTree();
+
+                requestAnimationFrame(animate);
+            }
+
+            // Initialize & Start Immediately
+            resetScene();
+            requestAnimationFrame(animate);
+        })();
+    </script>
+</body>
+</html>
